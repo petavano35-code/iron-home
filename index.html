@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRON HOME">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>IRON HOME – domácí fitness</title>
+<style>
+:root{--navy:#14243a;--navy2:#263b55;--gold:#d5aa47;--bg:#f3f5f8;--card:#fff;--ink:#172333;--muted:#667386;--green:#23865b;--line:#e1e6ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;justify-content:space-between}.brand h1{font-size:27px;letter-spacing:1.5px;margin:0}.logo{background:var(--gold);color:var(--navy);font-size:24px;border-radius:13px;padding:8px 11px;font-weight:900}
+.kicker{font-size:11px;letter-spacing:1.4px;color:#bdcadd;margin-top:3px}.hero{font-size:21px;font-weight:750;margin:20px 0 4px}.sub{color:#c6d1df;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.stat{background:var(--navy2);border-radius:12px;padding:11px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:#d0d9e4}
+main{max-width:680px;margin:auto;padding:16px 14px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:17px}.tab{border:0;border-radius:12px;padding:11px 4px;background:#e4e9ef;color:#26364b;font-weight:700;font-size:12px}.tab.active{background:var(--gold);color:#172333}
+h2{font-size:18px;margin:16px 0 10px}.muted{color:var(--muted);font-size:13px}.days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.day{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-weight:700}.day.active{border:2px solid var(--gold);background:#fffaf0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #1a2c4010}.exercise-head{display:flex;gap:10px;align-items:flex-start}.exercise-head input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);margin-top:3px}.exercise-name{font-weight:750}.tag{font-size:11px;color:var(--muted);margin-top:3px}.row{display:flex;align-items:center;gap:9px}.row.between{justify-content:space-between}.field{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;background:#fff;color:var(--ink)}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+button{font:inherit;cursor:pointer}.primary{background:var(--navy);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:750}.secondary{background:#edf1f5;color:#24354a;border:0;border-radius:11px;padding:11px 13px;font-weight:700}.gold{background:var(--gold);color:#172333}.full{width:100%}.progress{height:8px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:7px 0 2px}.progress span{display:block;height:100%;background:var(--green);width:0}
+.exercise-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.exercise-inputs input{min-width:0}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#edf1f5;color:#43546a}.pill.done{background:#e4f4eb;color:#176b45}
+.timer{text-align:center;background:#f5f7fa;border-radius:12px;padding:13px;margin-top:12px}.timer strong{font-size:32px;display:block;font-variant-numeric:tabular-nums}.timer button{margin:4px}
+.empty{padding:18px;text-align:center;color:var(--muted);background:#f6f8fa;border-radius:12px}.history-item{padding:10px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.bottom button{max-width:680px;width:100%}
+.small{font-size:11px;color:var(--muted)}.danger{color:#a63a3a}.notice{font-size:12px;color:#5a6879;background:#f4f6f8;padding:11px;border-radius:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div><h1>IRON HOME</h1><div class="kicker">TVŮJ DOMÁCÍ FITNESS TRENÉR</div></div><div class="logo">IH</div></div>
+ <div class="hero">Dnes budujeme sílu. 💪</div><div class="sub">Tréninkový plán • evidence • pokrok</div>
+ <div class="stats">
+  <div class="stat"><b id="statDone">0</b><span>Hotové cviky</span></div>
+  <div class="stat"><b id="statSessions">0</b><span>Tréninky</span></div>
+  <div class="stat"><b id="statWeight">—</b><span>Váha (kg)</span></div>
+ </div>
+</header>
+<main>
+ <nav class="tabs">
+  <button class="tab active" data-tab="training">Trénink</button>
+  <button class="tab" data-tab="progress">Pokrok</button>
+  <button class="tab" data-tab="profile">Profil</button>
+  <button class="tab" data-tab="guide">Návod</button>
+ </nav>
+ <section id="training">
+  <h2>Týdenní trénink</h2>
+  <div class="days">
+   <button class="day active" data-day="push">Pondělí</button>
+   <button class="day" data-day="pull">Středa</button>
+   <button class="day" data-day="legs">Pátek</button>
+  </div>
+  <div class="card">
+   <div class="muted" id="dayLabel">PRSA • RAMENA • TRICEPS</div>
+   <div class="row between"><b id="progressLabel">Splněno 0 / 4</b><span class="pill" id="percent">0 %</span></div>
+   <div class="progress"><span id="progressBar"></span></div>
+  </div>
+  <div id="exerciseList"></div>
+  <div class="card timer">
+   <div class="muted">ČASOVAČ PAUZY</div><strong id="timerDisplay">01:30</strong>
+   <button class="primary" id="timerStart">Spustit 90 s</button>
+   <button class="secondary" id="timerReset">Reset</button>
+  </div>
+  <button class="primary full" id="finishWorkout">Dokončit trénink</button>
+  <div class="notice">Před cvičením se 5–10 minut zahřej. Zvol zátěž, se kterou udržíš správnou techniku a necháš si přibližně 1–3 opakování v rezervě.</div>
+ </section>
+ <section id="progress" hidden>
+  <h2>Tvůj pokrok</h2>
+  <div class="stats" style="color:white">
+   <div class="stat"><b id="pExercises">0</b><span>Označené cviky</span></div>
+   <div class="stat"><b id="pSessions">0</b><span>Dokončené tréninky</span></div>
+   <div class="stat"><b id="pRecords">0</b><span>Záznamy váhy</span></div>
+  </div>
+  <h2>Historie tréninků</h2><div class="card" id="historyList"></div>
+  <h2>Vývoj tělesné hmotnosti</h2><div class="card" id="weightHistory"></div>
+ </section>
+ <section id="profile" hidden>
+  <h2>Osobní profil</h2>
+  <div class="card">
+   <label for="profileName">Jméno (nepovinné)</label><input class="field" id="profileName" placeholder="Tvoje jméno">
+   <label for="bodyWeight">Aktuální hmotnost (kg)</label><input class="field" id="bodyWeight" type="number" step=".1" min="1" placeholder="Např. 82">
+   <label for="height">Výška (cm)</label><input class="field" id="height" type="number" min="1" placeholder="Např. 180">
+   <label for="goal">Hlavní cíl</label><select class="field" id="goal"><option>Nabírání svalů</option><option>Hubnutí a vyrýsování</option><option>Síla a kondice</option><option>Udržení formy</option></select>
+   <button class="primary full" style="margin-top:14px" id="saveProfile">Uložit profil</button>
+  </div>
+  <div class="card">
+   <h2 style="margin-top:0">Zaznamenat hmotnost</h2>
+   <label for="weightEntry">Dnešní hmotnost (kg)</label><input class="field" id="weightEntry" type="number" step=".1" min="1" placeholder="Např. 81.5">
+   <button class="primary full" style="margin-top:12px" id="addWeight">Přidat záznam</button>
+  </div>
+  <div class="card">
+   <h2 style="margin-top:0">Záloha dat</h2>
+   <p class="muted">Data se ukládají v tomto prohlížeči. Exportuj zálohu, pokud chceš data přenést do jiného zařízení.</p>
+   <button class="secondary full" id="exportData">Exportovat zálohu</button>
+   <label for="importFile">Obnovit ze zálohy</label><input class="field" type="file" id="importFile" accept="application/json">
+   <button class="secondary full" style="margin-top:10px" id="resetData">Smazat všechna data</button>
+  </div>
+ </section>
+ <section id="guide" hidden>
+  <h2>Vybavení a bezpečnost</h2>
+  <div class="card"><b>Tvoje vybavení</b><p class="muted">Lavice HAMMER Bermuda XT, jednoruční činky a zakřivená EZ činka.</p><b>Pravidla tréninku</b><ul><li>Začni lehkou zahřívací sérií.</li><li>Mezi sériemi odpočívej 60–120 sekund; u těžkých cviků klidně déle.</li><li>Jakmile zvládneš horní hranici opakování ve všech sériích čistě, mírně přidej váhu.</li><li>Necvič přes ostrou bolest.</li><li>U bench pressu používej bezpečnostní pojistky a nepřekračuj nosnost lavice ani stojanů.</li></ul></div>
+  <div class="card"><b>Upozornění k plánu</b><p class="muted">Jde o obecný začátečnický plán. Předkopávání prováděj pouze tehdy, pokud má tvoje konkrétní lavice odpovídající nástavec a je určený pro tento cvik. Pokud ne, vynech ho a zařaď výpady s vlastní vahou nebo dřepy.</p></div>
+ </section>
+</main>
+<div class="bottom"><button class="primary" id="installHint">Přidat na plochu / Instalovat</button></div>
+<script>
+const plans={
+ push:{label:"PRSA • RAMENA • TRICEPS",items:[["Tlaky jednoruček na lavici",4,"8–12","Prsa"],["Šikmý bench s jednoručkami",3,"10–12","Prsa"],["Upažování jednoruček",3,"12–15","Ramena"],["Francouzský tlak EZ činkou",3,"10–12","Triceps"]]},
+ pull:{label:"ZÁDA • BICEPS",items:[["Přítahy jednoručky",4,"10–12","Záda"],["Přítahy EZ činky v předklonu",3,"10–12","Záda"],["Bicepsový zdvih EZ činkou",3,"10–12","Biceps"],["Kladivové zdvihy",3,"10–12","Biceps"]]},
+ legs:{label:"NOHY • BŘICHO",items:[["Goblet dřepy",4,"10–12","Nohy"],["Rumunský mrtvý tah",3,"10–12","Zadní strana stehen"],["Výpady s vlastní vahou",3,"8–10 na nohu","Nohy"],["Výpony na lýtka",3,"12–15","Lýtka"],["Zkracovačky",3,"12–15","Břicho"]]}
+};
+const fresh=()=>({profile:{name:"",weight:"",height:"",goal:"Nabírání svalů"},checks:{},loads:{},sessions:[],weights:[]});
+let state=load(),currentDay="push",timer=90,interval=null;
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem("ironHomeData")||"{}")}}catch(e){return fresh()}}
+function save(){localStorage.setItem("ironHomeData",JSON.stringify(state));renderAll()}
+function key(day,i){return day+"-"+i}
+function renderAll(){renderExercises();document.getElementById("statDone").textContent=Object.values(state.checks).filter(Boolean).length;document.getElementById("statSessions").textContent=state.sessions.length;document.getElementById("statWeight").textContent=state.profile.weight||"—";document.getElementById("pExercises").textContent=Object.values(state.checks).filter(Boolean).length;document.getElementById("pSessions").textContent=state.sessions.length;document.getElementById("pRecords").textContent=state.weights.length;renderHistory();document.getElementById("profileName").value=state.profile.name||"";document.getElementById("bodyWeight").value=state.profile.weight||"";document.getElementById("height").value=state.profile.height||"";document.getElementById("goal").value=state.profile.goal||"Nabírání svalů"}
+function renderExercises(){const p=plans[currentDay],done=p.items.filter((x,i)=>state.checks[key(currentDay,i)]).length;document.getElementById("dayLabel").textContent=p.label;document.getElementById("progressLabel").textContent=`Splněno ${done} / ${p.items.length}`;document.getElementById("percent").textContent=Math.round(done/p.items.length*100)+" %";document.getElementById("progressBar").style.width=(done/p.items.length*100)+"%";document.getElementById("exerciseList").innerHTML=p.items.map((x,i)=>`<article class="card"><div class="exercise-head"><input type="checkbox" aria-label="Označit jako hotové" data-check="${i}" ${state.checks[key(currentDay,i)]?"checked":""}><div style="flex:1"><div class="exercise-name">${i+1}. ${x[0]}</div><div class="tag">${x[3]} • ${x[1]} série • ${x[2]} opakování</div></div><span class="pill ${state.checks[key(currentDay,i)]?"done":""}">${state.checks[key(currentDay,i)]?"Hotovo":"Čeká"}</span></div><div class="exercise-inputs"><input class="field" type="number" min="0" step=".5" placeholder="Váha (kg)" value="${state.loads[key(currentDay,i)]||""}" data-load="${i}"><input class="field" type="text" placeholder="Poznámka (volitelné)" value="${state.notes?.[key(currentDay,i)]||""}" data-note="${i}"></div></article>`).join("");document.querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{state.checks[key(currentDay,el.dataset.check)]=el.checked;save()});document.querySelectorAll("[data-load]").forEach(el=>el.onchange=()=>{state.loads[key(currentDay,el.dataset.load)]=el.value;save()});document.querySelectorAll("[data-note]").forEach(el=>el.onchange=()=>{state.notes=state.notes||{};state.notes[key(currentDay,el.dataset.note)]=el.value;save()})}
+function renderHistory(){let h=document.getElementById("historyList");h.innerHTML=state.sessions.length?state.sessions.slice().reverse().map(s=>`<div class="history-item"><b>${s.day}</b><div class="muted">${s.date} • ${s.count} cviků dokončeno</div></div>`).join(""):'<div class="empty">Zatím žádné dokončené tréninky.</div>';let w=document.getElementById("weightHistory");w.innerHTML=state.weights.length?state.weights.slice().reverse().map(x=>`<div class="history-item row between"><span>${x.date}</span><b>${x.value} kg</b></div>`).join(""):'<div class="empty">Zatím nemáš záznam hmotnosti.</div>'}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["training","progress","profile","guide"].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.tab);renderAll()});
+document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{currentDay=b.dataset.day;document.querySelectorAll(".day").forEach(x=>x.classList.toggle("active",x===b));renderExercises()});
+document.getElementById("finishWorkout").onclick=()=>{const p=plans[currentDay],count=p.items.filter((x,i)=>state.checks[key(currentDay,i)]).length;if(!count){alert("Nejdřív označ alespoň jeden dokončený cvik.");return}state.sessions.push({day:p.label,date:new Date().toLocaleDateString("cs-CZ"),count});save();alert("Trénink uložen do historie. Skvělá práce!")};
+document.getElementById("timerStart").onclick=()=>{if(interval)return;interval=setInterval(()=>{timer=Math.max(0,timer-1);document.getElementById("timerDisplay").textContent=`${String(Math.floor(timer/60)).padStart(2,"0")}:${String(timer%60).padStart(2,"0")}`;if(timer===0){clearInterval(interval);interval=null;navigator.vibrate?.(200);alert("Pauza skončila. Pokračuj, až budeš připraven.")}},1000)};
+document.getElementById("timerReset").onclick=()=>{clearInterval(interval);interval=null;timer=90;document.getElementById("timerDisplay").textContent="01:30"};
+document.getElementById("saveProfile").onclick=()=>{state.profile={name:document.getElementById("profileName").value,weight:document.getElementById("bodyWeight").value,height:document.getElementById("height").value,goal:document.getElementById("goal").value};save();alert("Profil uložen.")};
+document.getElementById("addWeight").onclick=()=>{let v=Number(document.getElementById("weightEntry").value);if(!v||v<1){alert("Zadej platnou hmotnost.");return}state.weights.push({date:new Date().toLocaleDateString("cs-CZ"),value:v});state.profile.weight=String(v);document.getElementById("weightEntry").value="";save();alert("Záznam hmotnosti uložen.")};
+document.getElementById("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="iron-home-zaloha.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importFile").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const data=JSON.parse(await f.text());if(!data.profile||!data.checks)throw Error();state={...fresh(),...data};save();alert("Záloha obnovena.")}catch(err){alert("Soubor se nepodařilo načíst.")}};
+document.getElementById("resetData").onclick=()=>{if(confirm("Opravdu smazat všechna uložená data?")){state=fresh();save();alert("Data smazána.")}};
+document.getElementById("installHint").onclick=()=>alert("iPhone: otevři tuto aplikaci v Safari, klepni na Sdílet a vyber Přidat na plochu. Nejdřív musí být aplikace zveřejněna na zabezpečené HTTPS adrese. Android/Chrome: použij nabídku Instalovat aplikaci.");
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+renderAll();
+</script>
+</body></html>
